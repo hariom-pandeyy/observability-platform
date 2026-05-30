@@ -298,5 +298,34 @@ router.delete(
     }
   }
 );
+router.put(
+  "/:id",
+  authMiddleware,
+  async (req: AuthRequest, res: Response) => {
+    try {
+      const monitorId = req.params.id;
+      const { url, interval } = req.body;
+
+      const result = await pool.query(
+        `UPDATE monitors
+         SET url = $1,
+             interval_seconds = $2
+         WHERE id = $3
+         RETURNING *`,
+        [url, interval, monitorId]
+      );
+
+      res.json({
+        success: true,
+        monitor: result.rows[0],
+      });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({
+        error: "server error",
+      });
+    }
+  }
+);
 
 export default router;

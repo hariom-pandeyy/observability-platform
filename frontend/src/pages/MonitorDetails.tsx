@@ -1,8 +1,118 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import axios from "axios";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
 
 function MonitorDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [monitor, setMonitor] = useState<any>(null);
+  const [status, setStatus] = useState("");
+  const [logs, setLogs] = useState<any[]>([]);
+const [chartData, setChartData] = useState<any[]>([]);
+const [incidents, setIncidents] = useState<any[]>([]);
+const [lastChecked, setLastChecked] = useState("");
+const [analytics, setAnalytics] = useState<any>(null);
+  useEffect(() => {
+  const fetchMonitor = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const res = await axios.get(
+        "http://localhost:5000/api/monitors",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const selectedMonitor = res.data.find(
+        (m: any) => m.id === Number(id)
+      );
+
+      setMonitor(selectedMonitor);
+
+
+      const statusRes = await axios.get(
+  `http://localhost:5000/api/monitors/${id}/status`,
+  {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }
+);
+
+
+setStatus(statusRes.data.status);
+
+const analyticsRes = await axios.get(
+  `http://localhost:5000/api/monitors/${id}/analytics`,
+  {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }
+);
+
+
+setAnalytics(analyticsRes.data);
+const logsRes = await axios.get(
+  `http://localhost:5000/api/monitors/${id}/logs`,
+  {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }
+);
+
+setLogs(logsRes.data.slice(0, 10));
+if (logsRes.data.length > 0) {
+  setLastChecked(
+    new Date(logsRes.data[0].checked_at).toLocaleString()
+  );
+}
+const formattedLogs = logsRes.data
+  .slice(0, 10)
+  .reverse()
+  .map((log: any) => ({
+    time: new Date(log.checked_at).toLocaleTimeString(),
+    response: log.response_time || 0,
+  }));
+
+setChartData(formattedLogs);
+const incidentsRes = await axios.get(
+  "http://localhost:5000/api/incidents",
+  {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }
+);
+
+const monitorIncidents = incidentsRes.data.filter(
+  (incident: any) =>
+    incident.monitor_id === Number(id)
+);
+
+setIncidents(monitorIncidents);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+const interval = setInterval(() => {
+    fetchMonitor();
+  }, 5000);
+
+  return () => clearInterval(interval);
+}, [id]);
 
   return (
     <div
@@ -31,8 +141,190 @@ function MonitorDetails() {
       <h1>Monitor Details</h1>
 
       <p>Monitor ID: {id}</p>
+
+{monitor && (
+  <>
+    <h2>{monitor.url}</h2>
+    <p>Interval: {monitor.interval_seconds}s</p>
+
+    <div
+  style={{
+    marginTop: "10px",
+    marginBottom: "10px",
+  }}
+>
+  <span
+    style={{
+      background:
+        status === "UP"
+          ? "#16a34a"
+          : "#dc2626",
+      color: "white",
+      padding: "6px 12px",
+      borderRadius: "8px",
+      fontSize: "13px",
+      fontWeight: "bold",
+    }}
+  >
+    {status}
+  </span>
+  <p>Last Checked: {lastChecked}</p>
+</div>
+
+    {analytics && (
+      <>
+        <p>Uptime: {analytics.uptime}</p>
+        <p>Avg Response: {analytics.avgResponse}</p>
+        <p>Total Checks: {analytics.totalChecks}</p>
+      </>
+    )}
+  </>
+)}
+<h2 style={{ marginTop: "30px" }}>
+  Response Time Chart
+</h2>
+
+<div
+  style={{
+    background: "#1e293b",
+    padding: "20px",
+    borderRadius: "12px",
+    border: "1px solid #334155",
+    marginTop: "15px",
+    height: "300px",
+  }}
+>
+ <ResponsiveContainer width="100%" height={260}>
+    <LineChart data={chartData}>
+      <XAxis dataKey="time" />
+      <YAxis />
+      <Tooltip />
+      <Line
+        type="monotone"
+        dataKey="response"
+        stroke="#38bdf8"
+        strokeWidth={2}
+      />
+    </LineChart>
+  </ResponsiveContainer>
+</div>
+
+<h2 style={{ marginTop: "30px" }}>
+  Recent Logs
+</h2>
+
+<div
+  style={{
+    background: "#1e293b",
+    padding: "20px",
+    borderRadius: "12px",
+    border: "1px solid #334155",
+    marginTop: "15px",
+  }}
+>
+    <div
+  style={{
+    display: "flex",
+    justifyContent: "space-between",
+    fontWeight: "bold",
+    paddingBottom: "10px",
+    borderBottom: "2px solid #475569",
+    marginBottom: "10px",
+  }}
+>
+  <span>Timestamp</span>
+  <span>Status</span>
+  <span>Response</span>
+</div>
+  {logs.map((log) => (
+    <div
+      key={log.id}
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        padding: "10px 0",
+        borderBottom: "1px solid #334155",
+      }}
+    >
+      <span>{new Date(log.checked_at).toLocaleString()}</span>
+      <span
+  style={{
+    background:
+      log.status === "UP"
+        ? "#16a34a"
+        : "#dc2626",
+    color: "white",
+    padding: "4px 10px",
+    borderRadius: "6px",
+    fontSize: "12px",
+    fontWeight: "bold",
+  }}
+>
+  {log.status}
+</span>
+      <span>{log.response_time || 0}ms</span>
+    </div>
+  ))}
+  
+</div>
+<h2 style={{ marginTop: "30px" }}>
+  Incident History
+</h2>
+
+<div
+  style={{
+    background: "#1e293b",
+    padding: "20px",
+    borderRadius: "12px",
+    border: "1px solid #334155",
+    marginTop: "15px",
+  }}
+>
+  {incidents.length === 0 ? (
+    <p>No incidents for this monitor 🎉</p>
+  ) : (
+    incidents.map((incident) => (
+      <div
+        key={incident.id}
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          padding: "10px 0",
+          borderBottom: "1px solid #334155",
+        }}
+      >
+        <span>
+          Started: {new Date(incident.started_at).toLocaleString()}
+        </span>
+
+       <span
+  style={{
+    background:
+      incident.status === "OPEN"
+        ? "#dc2626"
+        : "#16a34a",
+    color: "white",
+    padding: "4px 10px",
+    borderRadius: "6px",
+    fontSize: "12px",
+    fontWeight: "bold",
+  }}
+>
+  {incident.status}
+</span>
+
+        <span>
+          {incident.resolved_at
+            ? `Resolved: ${new Date(incident.resolved_at).toLocaleString()}`
+            : "Not resolved"}
+        </span>
+      </div>
+    ))
+  )}
+</div>
     </div>
   );
+  
 }
 
 export default MonitorDetails;
