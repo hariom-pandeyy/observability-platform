@@ -708,6 +708,10 @@ const monitorCardStyle: React.CSSProperties = {
   width: "100%",
   boxSizing: "border-box",
   textAlign: "left",
+
+  flexWrap: "wrap",
+  gap: "12px",
+  overflow: "hidden",
 };
 
 const statusBadgeStyle: React.CSSProperties = {
