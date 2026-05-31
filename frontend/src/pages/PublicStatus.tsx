@@ -6,7 +6,7 @@ function PublicStatus() {
   const fetchPublicStatus = async () => {
     try {
       const res = await axios.get(
-        "http://localhost:5000/api/monitors/public/status"
+        "https://observability-platform-xzrf.onrender.com/api/monitors/public/status"
       );
 
       setMonitors(res.data);

@@ -33,7 +33,7 @@ const [isLoggedIn, setIsLoggedIn] = useState(
 const [authMode, setAuthMode] = useState<"login" | "register">("login");
 
   useEffect(() => {
-    const socket = io("http://localhost:5000");
+    const socket = io("https://observability-platform-xzrf.onrender.com");
 
 socket.on("connect", () => {
   console.log("Connected to websocket:", socket.id);
@@ -46,7 +46,7 @@ socket.on("monitor:update", (data) => {
       console.log("Fetching monitors...");
       const token = localStorage.getItem("token");
 
-      const res = await axios.get("http://localhost:5000/api/monitors", {
+      const res = await axios.get("https://observability-platform-xzrf.onrender.com/api/monitors", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -55,7 +55,7 @@ socket.on("monitor:update", (data) => {
       const monitorsWithStatus = await Promise.all(
   res.data.map(async (monitor: any) => {
     const statusRes = await axios.get(
-      `http://localhost:5000/api/monitors/${monitor.id}/status`,
+      `https://observability-platform-xzrf.onrender.com/api/monitors/${monitor.id}/status`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -64,7 +64,7 @@ socket.on("monitor:update", (data) => {
     );
 
     const analyticsRes = await axios.get(
-      `http://localhost:5000/api/monitors/${monitor.id}/analytics`,
+      `https://observability-platform-xzrf.onrender.com/api/monitors/${monitor.id}/analytics`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -82,7 +82,7 @@ socket.on("monitor:update", (data) => {
 
       setMonitors(monitorsWithStatus);
       const incidentsRes = await axios.get(
-  "http://localhost:5000/api/incidents",
+  "https://observability-platform-xzrf.onrender.com/api/incidents",
   {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -93,7 +93,7 @@ socket.on("monitor:update", (data) => {
 setIncidents(incidentsRes.data);
 if (res.data.length > 0) {
  const logsRes = await axios.get(
- `http://localhost:5000/api/monitors/${selectedMonitorId || res.data[0].id}/logs`,
+ `https://observability-platform-xzrf.onrender.com/api/monitors/${selectedMonitorId || res.data[0].id}/logs`,
   {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -129,7 +129,7 @@ return () => clearInterval(intervalId);
     const token = localStorage.getItem("token");
 
     await axios.post(
-      "http://localhost:5000/api/monitors",
+      "https://observability-platform-xzrf.onrender.com/api/monitors",
       {
         url,
         interval,
@@ -154,7 +154,7 @@ const handleAuth = async () => {
         : "register";
 
     const res = await axios.post(
-      `http://localhost:5000/api/auth/${endpoint}`,
+      `https://observability-platform-xzrf.onrender.com/api/auth/${endpoint}`,
       {
         email,
         password,
@@ -182,7 +182,7 @@ const deleteMonitor = async (id: number) => {
     const token = localStorage.getItem("token");
 
     await axios.delete(
-      `http://localhost:5000/api/monitors/${id}`,
+      `https://observability-platform-xzrf.onrender.com/api/monitors/${id}`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -200,7 +200,7 @@ const updateMonitor = async () => {
     const token = localStorage.getItem("token");
 
     await axios.put(
-      `http://localhost:5000/api/monitors/${editingMonitor.id}`,
+      `https://observability-platform-xzrf.onrender.com/api/monitors/${editingMonitor.id}`,
       {
         url: editUrl,
         interval: editInterval,

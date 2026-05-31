@@ -26,7 +26,7 @@ const [analytics, setAnalytics] = useState<any>(null);
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        "http://localhost:5000/api/monitors",
+        "https://observability-platform-xzrf.onrender.com/api/monitors",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -42,7 +42,7 @@ const [analytics, setAnalytics] = useState<any>(null);
 
 
       const statusRes = await axios.get(
-  `http://localhost:5000/api/monitors/${id}/status`,
+  `https://observability-platform-xzrf.onrender.com/api/monitors/${id}/status`,
   {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -54,7 +54,7 @@ const [analytics, setAnalytics] = useState<any>(null);
 setStatus(statusRes.data.status);
 
 const analyticsRes = await axios.get(
-  `http://localhost:5000/api/monitors/${id}/analytics`,
+  `https://observability-platform-xzrf.onrender.com/api/monitors/${id}/analytics`,
   {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -65,7 +65,7 @@ const analyticsRes = await axios.get(
 
 setAnalytics(analyticsRes.data);
 const logsRes = await axios.get(
-  `http://localhost:5000/api/monitors/${id}/logs`,
+  `https://observability-platform-xzrf.onrender.com/api/monitors/${id}/logs`,
   {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -89,7 +89,7 @@ const formattedLogs = logsRes.data
 
 setChartData(formattedLogs);
 const incidentsRes = await axios.get(
-  "http://localhost:5000/api/incidents",
+  "https://observability-platform-xzrf.onrender.com/api/incidents",
   {
     headers: {
       Authorization: `Bearer ${token}`,
