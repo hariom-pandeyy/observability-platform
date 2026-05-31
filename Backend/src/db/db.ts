@@ -1,9 +1,11 @@
 import { Pool } from "pg";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 export const pool = new Pool({
-  user: "postgres",
-  host: "localhost",
-  database: "observability",
- password: "hari@123",
-  port: 5432,
+  connectionString: process.env.DATABASE_URL,
+  ssl: {
+    rejectUnauthorized: false,
+  },
 });
