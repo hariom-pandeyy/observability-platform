@@ -5,6 +5,34 @@ import { authMiddleware } from "../Middleware/Middleware";
  import { sendDownAlertEmail } from "../../utils/email";
 
 const router = express.Router();
+router.get("/public/status", async (_req, res) => {
+  try {
+    const result = await pool.query(
+       `SELECT
+    m.id,
+    m.url,
+    m.interval_seconds,
+    CASE
+      WHEN EXISTS (
+        SELECT 1
+        FROM incidents i
+        WHERE i.monitor_id = m.id
+        AND i.status = 'OPEN'
+      )
+      THEN 'DOWN'
+      ELSE 'UP'
+    END AS status
+  FROM monitors m
+  ORDER BY m.id DESC`);
+
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({
+      error: "server error",
+    });
+  }
+});
 
 interface AuthRequest extends Request {
   userId?: number;
