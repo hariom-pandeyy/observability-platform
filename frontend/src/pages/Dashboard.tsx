@@ -182,7 +182,7 @@ const deleteMonitor = async (id: number) => {
     const token = localStorage.getItem("token");
 
     await axios.delete(
-     `http://localhost:5000/api/monitors/${selectedMonitorId || res.data[0].id}/logs`,
+      `http://localhost:5000/api/monitors/${id}`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
