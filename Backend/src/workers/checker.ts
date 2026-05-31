@@ -9,9 +9,14 @@ async function checkWebsites() {
   try {
 
     // get all monitors
-    const result = await pool.query(
-      "SELECT * FROM monitors"
-    );
+    const result = await pool.query(`
+  SELECT
+    monitors.*,
+    users.email
+  FROM monitors
+  JOIN users
+    ON monitors.user_id = users.id
+`);
 
     const monitors = result.rows;
 
@@ -72,7 +77,7 @@ if (openIncident.rows.length > 0) {
     [monitor.id]
   );
   await sendRecoveryEmail(
-    process.env.EMAIL_USER as string,
+    monitor.email,
     monitor.url
   );
 
@@ -125,7 +130,7 @@ if (openIncident.rows.length > 0) {
   );
 
   await sendDownAlertEmail(
-    process.env.EMAIL_USER as string,
+    monitor.email,
     monitor.url
   );
 
