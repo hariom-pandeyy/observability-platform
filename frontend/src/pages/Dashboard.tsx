@@ -43,8 +43,14 @@ socket.on("monitor:update", (data) => {
   console.log("Realtime monitor update:", data);
 });
     const fetchMonitors = async () => {
+
+      
+      
       console.log("Fetching monitors...");
       const token = localStorage.getItem("token");
+      if (!token) {
+  return;
+}
 
       const res = await axios.get("https://observability-platform-xzrf.onrender.com/api/monitors", {
         headers: {
