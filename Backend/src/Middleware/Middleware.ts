@@ -32,7 +32,7 @@ export const authMiddleware = (
 
 const decoded = jwt.verify(
   token.trim(),
-  "SECRET_KEY"
+  process.env.JWT_SECRET as string
 ) as any;
 
 console.log(decoded);

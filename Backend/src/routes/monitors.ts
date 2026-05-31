@@ -2,6 +2,7 @@
 import express, { Request, Response } from "express";
 import { pool } from "../db/db";
 import { authMiddleware } from "../Middleware/Middleware";
+ import { sendDownAlertEmail } from "../../utils/email";
 
 const router = express.Router();
 
@@ -327,5 +328,7 @@ router.put(
     }
   }
 );
+
+
 
 export default router;

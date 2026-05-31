@@ -35,7 +35,7 @@ router.post("/register", async (req, res) => {
     // create token
     const token = jwt.sign(
       { id: newUser.rows[0].id },
-      "SECRET_KEY"
+      process.env.JWT_SECRET as string
     );
 
     res.json({
@@ -85,7 +85,7 @@ router.post("/login", async (req, res) => {
     // generate token
     const token = jwt.sign(
       { id: user.rows[0].id },
-      "SECRET_KEY"
+     process.env.JWT_SECRET as string
     );
 
     res.json({

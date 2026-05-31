@@ -7,6 +7,8 @@ import { authMiddleware } from "./Middleware/Middleware";
 import { pool } from "./db/db";
 import authRoutes from "./routes/authRoutes";
 import monitorRoutes from "./routes/monitors";
+import dotenv from "dotenv";
+dotenv.config();
 
 const app = express();
 app.use(express.json());

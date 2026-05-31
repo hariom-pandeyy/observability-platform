@@ -1,6 +1,9 @@
 const lastChecked: Record<number, number> = {};
 import axios from "axios";
 import { pool } from "../db/db";
+import { sendDownAlertEmail, sendRecoveryEmail } from "../../utils/email";
+import dotenv from "dotenv";
+dotenv.config();
 
 async function checkWebsites() {
   try {
@@ -68,9 +71,17 @@ if (openIncident.rows.length > 0) {
      AND status = 'OPEN'`,
     [monitor.id]
   );
+  await sendRecoveryEmail(
+    process.env.EMAIL_USER as string,
+    monitor.url
+  );
+
 
   console.log(
     `Incident resolved for ${monitor.url}`
+  );
+  console.log(`Recovery email sent for ${monitor.url}`
+    
   );
 }
         
@@ -100,20 +111,32 @@ if (openIncident.rows.length > 0) {
      AND status = 'OPEN'`,
     [monitor.id]
   );
+  console.log("Existing new incident.....",
+    existingIncident.rows.length);
 
-  if (existingIncident.rows.length === 0) {
-    await pool.query(
-      `INSERT INTO incidents
-       (monitor_id, status)
-       VALUES ($1, $2)`,
-      [monitor.id, "OPEN"]
-    );
+ if (existingIncident.rows.length === 0) {
 
-    console.log(
-      `Incident opened for ${monitor.url}`
-    );
-  }
+  console.log("creating new incident.....");
+  await pool.query(
+    `INSERT INTO incidents
+     (monitor_id, status)
+     VALUES ($1, $2)`,
+    [monitor.id, "OPEN"]
+  );
 
+  await sendDownAlertEmail(
+    process.env.EMAIL_USER as string,
+    monitor.url
+  );
+
+  console.log(
+    `Incident opened for ${monitor.url}`
+  );
+
+  console.log(
+    `Down alert email sent for ${monitor.url}`
+  );
+}
   console.log(
     `${monitor.url} is DOWN`
   );

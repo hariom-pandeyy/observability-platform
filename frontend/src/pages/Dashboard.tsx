@@ -23,6 +23,7 @@ const [lastUpdated, setLastUpdated] = useState("");
 const [editingMonitor, setEditingMonitor] = useState<any>(null);
 const [editUrl, setEditUrl] = useState("");
 const [editInterval, setEditInterval] = useState(60);
+const [selectedMonitorId, setSelectedMonitorId] = useState<number | null>(null);
 const navigate = useNavigate();
 
 const [logs, setLogs] = useState<any[]>([]);
@@ -92,7 +93,7 @@ socket.on("monitor:update", (data) => {
 setIncidents(incidentsRes.data);
 if (res.data.length > 0) {
  const logsRes = await axios.get(
-  "http://localhost:5000/api/monitors/1/logs",
+ `http://localhost:5000/api/monitors/${selectedMonitorId || res.data[0].id}/logs`,
   {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -122,7 +123,7 @@ const intervalId = setInterval(() => {
 }, 10000);
 
 return () => clearInterval(intervalId);
-}, []);
+}, [selectedMonitorId]);
   const createMonitor = async () => {
   try {
     const token = localStorage.getItem("token");
@@ -181,7 +182,7 @@ const deleteMonitor = async (id: number) => {
     const token = localStorage.getItem("token");
 
     await axios.delete(
-      `http://localhost:5000/api/monitors/${id}`,
+     `http://localhost:5000/api/monitors/${selectedMonitorId || res.data[0].id}/logs`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -381,6 +382,26 @@ if (!isLoggedIn) {
           </h2>
         </div>
       </div>
+      <select
+  value={selectedMonitorId || ""}
+  onChange={(e) => setSelectedMonitorId(Number(e.target.value))}
+  style={{
+    padding: "10px",
+    borderRadius: "8px",
+    background: "#1e293b",
+    color: "white",
+    border: "1px solid #334155",
+    marginBottom: "20px",
+  }}
+>
+  <option value="">Select Monitor</option>
+
+  {monitors.map((monitor) => (
+    <option key={monitor.id} value={monitor.id}>
+      {monitor.url}
+    </option>
+  ))}
+</select>
       <h2 style={{ marginBottom: "15px" }}>
   Response Time Chart
 </h2>
@@ -513,7 +534,8 @@ if (!isLoggedIn) {
           Avg Response: {monitor.analytics?.avgResponse}
         </p>
         {editingMonitor?.id === monitor.id && (
-  <div style={{ marginTop: "15px" }}>
+  <div 
+       onClick={(e)=>e.stopPropagation()}   style={{ marginTop: "15px" }}>
     <input
       type="text"
       value={editUrl}
