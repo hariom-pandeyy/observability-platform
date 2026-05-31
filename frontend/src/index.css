@@ -109,3 +109,28 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+@media (max-width: 768px) {
+  #root {
+    width: 100%;
+    border-inline: none;
+  }
+
+  h1 {
+    font-size: 32px;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin: 18px 0;
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+
+  input,
+  button,
+  select {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
