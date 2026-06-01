@@ -533,8 +533,19 @@ if (!isLoggedIn) {
         </p>
 
         <p style={{ color: "#94a3b8" }}>
-          Uptime: {monitor.analytics?.uptime}
-        </p>
+  Uptime:{" "}
+  <span
+    style={{
+      color:
+        parseFloat(monitor.analytics?.uptime) >= 90
+          ? "#22c55e"
+          : "#ef4444",
+      fontWeight: "bold",
+    }}
+  >
+    {monitor.analytics?.uptime}
+  </span>
+</p>
 
         <p style={{ color: "#94a3b8" }}>
           Avg Response: {monitor.analytics?.avgResponse}
