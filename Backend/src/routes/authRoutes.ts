@@ -7,7 +7,10 @@ const router = express.Router();
 
 router.post("/register", async (req, res) => {
   try {
+    console.log(req.body);
+ 
     const { email, password } = req.body;
+    console.log("REGISTER EMAIL:", email);
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 if (!emailRegex.test(email)) {
