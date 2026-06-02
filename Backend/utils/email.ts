@@ -54,7 +54,6 @@ export const sendRecoveryEmail = async (
     `,
   });
 };
-
 export const sendVerificationEmail = async (
   to: string,
   token: string
@@ -64,27 +63,40 @@ export const sendVerificationEmail = async (
   const verifyUrl =
     `${process.env.BACKEND_URL}/api/auth/verify-email?token=${token}`;
 
-  const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT),
-    secure: false,
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
-    },
-  });
-try {
-  const result = await transporter.sendMail({
-    from: process.env.SMTP_USER,
-    to,
-    subject: "Verify your email",
-    html: `
-      <h2>Email Verification</h2>
-      <a href="${verifyUrl}">Verify Email</a>
-    `,
-  });
+  const response = await fetch(
+    "https://api.brevo.com/v3/smtp/email",
+    {
+      method: "POST",
+      headers: {
+        "accept": "application/json",
+        "api-key": process.env.BREVO_API_KEY as string,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        sender: {
+          name: "Observability Platform",
+          email: process.env.EMAIL_USER,
+        },
+        to: [
+          {
+            email: to,
+          },
+        ],
+        subject: "Verify your email",
+        htmlContent: `
+          <h2>Email Verification</h2>
+          <p>Click the link below to verify your account:</p>
+          <a href="${verifyUrl}">Verify Email</a>
+        `,
+      }),
+    }
+  );
 
-  console.log("BREVO RESULT:", result);
-} catch (error) {
-  console.log("BREVO ERROR:", error);
-}}
+  const data = await response.json();
+
+  console.log("BREVO API RESULT:", data);
+
+  if (!response.ok) {
+    throw new Error(JSON.stringify(data));
+  }
+};
