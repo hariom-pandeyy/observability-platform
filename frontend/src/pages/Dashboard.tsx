@@ -183,7 +183,8 @@ else{
     console.error(err);
 
     alert(
-      err.response?.data?.message || "Auth failed");
+      JSON.stringify(err.response?.data )
+    );
   }
 };
 const logout = () => {
