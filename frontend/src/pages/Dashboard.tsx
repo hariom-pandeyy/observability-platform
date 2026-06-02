@@ -179,9 +179,11 @@ else{
   return;
 }
 
-  } catch (err) {
+  } catch (err:any) {
     console.error(err);
-    alert("Auth failed");
+
+    alert(
+      err.response?.data?.message || "Auth failed");
   }
 };
 const logout = () => {
