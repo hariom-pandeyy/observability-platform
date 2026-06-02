@@ -259,7 +259,8 @@ if (!isLoggedIn) {
             ? "Login"
             : "Register"}
         </h2>
-
+        
+    
         <input
           type="email"
           placeholder="Email"
@@ -303,6 +304,12 @@ if (!isLoggedIn) {
             ? "Login"
             : "Register"}
         </button>
+
+        <p>
+  <a href="/forgot-password">
+    Forgot Password?
+  </a>
+</p>
 
         <p
           style={{
