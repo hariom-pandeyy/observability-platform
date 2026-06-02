@@ -73,17 +73,18 @@ export const sendVerificationEmail = async (
       pass: process.env.SMTP_PASS,
     },
   });
-
+try {
   const result = await transporter.sendMail({
     from: process.env.SMTP_USER,
     to,
     subject: "Verify your email",
     html: `
       <h2>Email Verification</h2>
-      <p>Click the link below to verify your account:</p>
       <a href="${verifyUrl}">Verify Email</a>
     `,
   });
 
   console.log("BREVO RESULT:", result);
-};
+} catch (error) {
+  console.log("BREVO ERROR:", error);
+}}
