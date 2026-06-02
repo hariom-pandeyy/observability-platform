@@ -1,4 +1,8 @@
 import nodemailer from "nodemailer";
+import { Resend} from "resend";
+const resend = new Resend(
+  process.env.RESEND_API_KEY)
+
 
 export const sendDownAlertEmail = async (
   to: string,
@@ -58,23 +62,16 @@ export const sendVerificationEmail = async (
   token: string
 ) => {
   const verifyUrl = `${process.env.FRONTEND_URL}/verify-email?token=${token}`;
-
-  const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
-    },
-  });
-
-  await transporter.sendMail({
-    from: process.env.EMAIL_USER,
-    to,
-    subject: "Verify your email",
-    html: `
-      <h2>Email Verification</h2>
-      <p>Click the link below to verify your account:</p>
-      <a href="${verifyUrl}">Verify Email</a>
-    `,
-  });
+await resend.emails.send({
+  from: "onboarding@resend.dev",
+  to,
+  subject: "Verify your email",
+  html:`
+  <h2> Email verification </h2>
+  <p> Click the link below to verify your account: 
+  </p>
+  <a href="${verifyUrl}"> Veify Email </a>
+  `,
+});
+  
 };

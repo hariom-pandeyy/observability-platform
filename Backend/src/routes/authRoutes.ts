@@ -52,10 +52,10 @@ if (!emailRegex.test(email)) {
   ]
 );
 
-//await sendVerificationEmail(
-  //email,
-  //verificationToken
-//);
+await sendVerificationEmail(
+  email,
+  verificationToken
+);
 
     
    return res.status(201).json({
