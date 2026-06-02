@@ -1,8 +1,5 @@
 import nodemailer from "nodemailer";
 import { Result } from "pg";
-import { Resend} from "resend";
-const resend = new Resend(
-  process.env.RESEND_API_KEY)
 
 
 export const sendDownAlertEmail = async (
@@ -62,20 +59,31 @@ export const sendVerificationEmail = async (
   to: string,
   token: string
 ) => {
-  console.log("SENDING VERIFICATION EMAIL TO:",
-    to
-  );
-  const verifyUrl = `${process.env.FRONTEND_URL}/verify-email?token=${token}`;
-await resend.emails.send({
-  from: "onboarding@resend.dev",
-  to,
-  subject: "Verify your email",
-  html:`
-  <h2> Email verification </h2>
-  <p> Click the link below to verify your account: 
-  </p>
-  <a href="${verifyUrl}"> Veify Email </a>
-  `,
-});
-  console.log("RESEND RESULT:", resend)
+  console.log("SENDING VERIFICATION EMAIL TO:", to);
+
+  const verifyUrl =
+    `${process.env.BACKEND_URL}/api/auth/verify-email?token=${token}`;
+
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT),
+    secure: false,
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+  });
+
+  const result = await transporter.sendMail({
+    from: process.env.SMTP_USER,
+    to,
+    subject: "Verify your email",
+    html: `
+      <h2>Email Verification</h2>
+      <p>Click the link below to verify your account:</p>
+      <a href="${verifyUrl}">Verify Email</a>
+    `,
+  });
+
+  console.log("BREVO RESULT:", result);
 };
