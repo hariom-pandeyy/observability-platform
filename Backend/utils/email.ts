@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { Result } from "pg";
 import { Resend} from "resend";
 const resend = new Resend(
   process.env.RESEND_API_KEY)
@@ -61,6 +62,9 @@ export const sendVerificationEmail = async (
   to: string,
   token: string
 ) => {
+  console.log("SENDING VERIFICATION EMAIL TO:",
+    to
+  );
   const verifyUrl = `${process.env.FRONTEND_URL}/verify-email?token=${token}`;
 await resend.emails.send({
   from: "onboarding@resend.dev",
@@ -73,5 +77,5 @@ await resend.emails.send({
   <a href="${verifyUrl}"> Veify Email </a>
   `,
 });
-  
+  console.log("RESEND RESULT:", resend)
 };
