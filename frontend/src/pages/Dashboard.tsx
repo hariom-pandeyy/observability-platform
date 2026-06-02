@@ -154,6 +154,7 @@ return () => clearInterval(intervalId);
 };
 const handleAuth = async () => {
   try {
+    console.log("AUTH MODE:", authMode);
     const endpoint =
       authMode === "login"
         ? "login"
@@ -166,12 +167,18 @@ const handleAuth = async () => {
         password,
       }
     );
+if(authMode == "login"){
+  localStorage.setItem("token",res.data.token);
+  setIsLoggedIn(true);
+  window.location.reload();
 
-    localStorage.setItem("token", res.data.token);
+}
+else{
+  alert(res.data.message);
+  setAuthMode("login");
+  return;
+}
 
-    setIsLoggedIn(true);
-
-    window.location.reload();
   } catch (err) {
     console.error(err);
     alert("Auth failed");
@@ -299,13 +306,15 @@ if (!isLoggedIn) {
             marginTop: "10px",
             cursor: "pointer",
           }}
-          onClick={() =>
+          onClick={() =>{
+            localStorage.removeItem("token");
+            setIsLoggedIn(false);
             setAuthMode(
               authMode === "login"
                 ? "register"
                 : "login"
-            )
-          }
+            );
+          }}
         >
           Switch to{" "}
           {authMode === "login"

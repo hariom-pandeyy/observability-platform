@@ -52,3 +52,29 @@ export const sendRecoveryEmail = async (
     `,
   });
 };
+
+export const sendVerificationEmail = async (
+  to: string,
+  token: string
+) => {
+  const verifyUrl = `${process.env.FRONTEND_URL}/verify-email?token=${token}`;
+
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS,
+    },
+  });
+
+  await transporter.sendMail({
+    from: process.env.EMAIL_USER,
+    to,
+    subject: "Verify your email",
+    html: `
+      <h2>Email Verification</h2>
+      <p>Click the link below to verify your account:</p>
+      <a href="${verifyUrl}">Verify Email</a>
+    `,
+  });
+};
