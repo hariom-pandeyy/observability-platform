@@ -152,11 +152,13 @@ router.get("/verify-email", async (req, res) => {
         message: "Invalid or expired verification token",
       });
     }
-
-    res.json({
-      message: "Email verified successfully",
-      user: result.rows[0],
-    });
+return res.send(`
+  <h1>Email verified successfully ✅</h1>
+  <p>You can now login to your account.</p>
+  <a href="${process.env.FRONTEND_URL}">
+    Go to Login
+  </a>
+`);
   } catch (err) {
     console.error(err);
     res.status(500).json({
