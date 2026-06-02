@@ -121,3 +121,43 @@ export const sendVerificationEmail = async (
     throw new Error(JSON.stringify(data));
   }
 };
+
+export const sendForgotPasswordEmail = async (
+  to: string,
+  token: string
+) => {
+  const resetUrl =
+    `${process.env.FRONTEND_URL}/reset-password?token=${token}`;
+
+  const response = await fetch(
+    "https://api.brevo.com/v3/smtp/email",
+    {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "api-key": process.env.BREVO_API_KEY as string,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        sender: {
+          name: "Observability Platform",
+          email: process.env.EMAIL_USER,
+        },
+        to: [{ email: to }],
+        subject: "Reset your password",
+        htmlContent: `
+          <h2>Password Reset</h2>
+          <p>Click below to reset your password:</p>
+          <a href="${resetUrl}">Reset Password</a>
+          <p>This link will expire in 1 hour.</p>
+        `,
+      }),
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(JSON.stringify(data));
+  }
+};

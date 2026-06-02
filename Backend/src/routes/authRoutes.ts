@@ -5,6 +5,8 @@ import { pool } from "../db/db";
 import crypto from "crypto";
 import { sendVerificationEmail } from "../../utils/email";
 
+import { sendForgotPasswordEmail } from "../../utils/email";
+
 const router = express.Router();
 
 router.post("/register", async (req, res) => {
@@ -161,6 +163,83 @@ return res.send(`
 `);
   } catch (err) {
     console.error(err);
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+});
+router.post("/forgot-password", async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    const user = await pool.query(
+      "SELECT * FROM users WHERE email = $1",
+      [email]
+    );
+
+    if (user.rows.length === 0) {
+      return res.json({
+        message: "If the email exists, a reset link has been sent",
+      });
+    }
+
+    const token = crypto.randomBytes(32).toString("hex");
+    const expires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+    await pool.query(
+      `UPDATE users
+       SET reset_password_token = $1,
+           reset_password_expires = $2
+       WHERE email = $3`,
+      [token, expires, email]
+    );
+
+    await sendForgotPasswordEmail(email, token);
+
+    res.json({
+      message: "Password reset link sent",
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+});
+
+router.post("/reset-password", async (req, res) => {
+  try {
+    const { token, password } = req.body;
+
+    const user = await pool.query(
+      `SELECT * FROM users
+       WHERE reset_password_token = $1
+       AND reset_password_expires > NOW()`,
+      [token]
+    );
+
+    if (user.rows.length === 0) {
+      return res.status(400).json({
+        message: "Invalid or expired reset token",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    await pool.query(
+      `UPDATE users
+       SET password = $1,
+           reset_password_token = NULL,
+           reset_password_expires = NULL
+       WHERE id = $2`,
+      [hashedPassword, user.rows[0].id]
+    );
+
+    res.json({
+      message: "Password reset successfully",
+    });
+  } catch (error) {
+    console.log(error);
     res.status(500).json({
       message: "Server error",
     });
