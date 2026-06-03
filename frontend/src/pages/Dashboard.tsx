@@ -23,6 +23,7 @@ const [lastUpdated, setLastUpdated] = useState("");
 const [editingMonitor, setEditingMonitor] = useState<any>(null);
 const [editUrl, setEditUrl] = useState("");
 const [editInterval, setEditInterval] = useState(60);
+const [incidentFilter, setIncidentFilter] = useState("ALL");
 const [selectedMonitorId, setSelectedMonitorId] = useState<number | null>(null);
 const navigate = useNavigate();
 
@@ -211,6 +212,8 @@ const deleteMonitor = async (id: number) => {
     console.error(err);
   }
 };
+
+
 const updateMonitor = async () => {
   try {
     const token = localStorage.getItem("token");
@@ -232,7 +235,16 @@ const updateMonitor = async () => {
   } catch (err) {
     console.error(err);
   }
+  
 };
+
+const filteredIncidents =
+  incidentFilter === "ALL"
+    ? incidents
+    : incidents.filter(
+        (incident) =>
+          incident.status === incidentFilter
+      );
 
 if (!isLoggedIn) {
   return (
@@ -338,33 +350,64 @@ if (!isLoggedIn) {
 
 
   return (
-    
-    <div style={{ minHeight: "100vh", background: "#0f172a", color: "white", padding: "30px" }}>
-      <h1 style={{ fontSize: "42px", marginBottom: "30px" }}>
-        Observability Dashboard
-      </h1>
-      <button
-  onClick={logout}
+    <div
+    style={{
+      minHeight: "100vh",
+      background: "#0f172a",
+      color: "white",
+      padding: "30px",
+    }}
+  >
+    <div
   style={{
-    background: "#dc2626",
-    color: "white",
-    border: "none",
-    padding: "8px 14px",
-    borderRadius: "8px",
-    cursor: "pointer",
-    marginBottom: "20px",
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: "25px",
   }}
 >
-  Logout
-</button>
-<p
+  <div>
+    <h1 style={{ fontSize: "32px", margin: 0 }}>
+      Observability Dashboard
+    </h1>
+    <p style={{ color: "#94a3b8", marginTop: "6px" }}>
+      Monitor your websites and services
+    </p>
+  </div>
+
+  <div style={{ textAlign: "right" }}>
+    <button
+      onClick={logout}
+      style={{
+        background: "#dc2626",
+        color: "white",
+        border: "none",
+        padding: "10px 18px",
+        borderRadius: "10px",
+        cursor: "pointer",
+        marginBottom: "8px",
+      }}
+    >
+      Logout
+    </button>
+
+    <p style={{ color: "#94a3b8", margin: 0 }}>
+      Last updated: {lastUpdated}
+    </p>
+  </div>
+</div>
+<div
   style={{
-    color: "#94a3b8",
-    marginBottom: "20px",
+    background: "#1e293b",
+    padding: "18px 22px",
+    borderRadius: "14px",
+    border: "1px solid #334155",
+    marginBottom: "30px",
   }}
 >
-  Last updated: {lastUpdated}
-</p>
+  <h2 style={{ margin: "0 0 15px 0", fontSize: "20px" , textAlign:"left" }}>
+    Add New Monitor
+  </h2>
       <div style={formStyle}>
   <input
     type="text"
@@ -387,50 +430,65 @@ if (!isLoggedIn) {
   </button>
   
 </div>
+</div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "20px", marginBottom: "30px" }}>
         <div style={cardStyle}>
-          <h3>Total Monitors</h3>
+          <h3>📊 Total Monitors</h3>
           <h2>{monitors.length}</h2>
         </div>
 
         <div style={cardStyle}>
-          <h3>Up Monitors</h3>
+         <h3>🟢 Up Monitors</h3>
           <h2 style={{ color: "#22c55e" }}>
             {monitors.filter((m) => m.status === "UP").length}
           </h2>
         </div>
 
         <div style={cardStyle}>
-          <h3>Down Monitors</h3>
+         <h3>🔴 Down Monitors</h3>
           <h2 style={{ color: "#ef4444" }}>
             {monitors.filter((m) => m.status === "DOWN").length}
           </h2>
         </div>
       </div>
-      <select
-  value={selectedMonitorId || ""}
-  onChange={(e) => setSelectedMonitorId(Number(e.target.value))}
+     <div
   style={{
-    padding: "10px",
-    borderRadius: "8px",
-    background: "#1e293b",
-    color: "white",
-    border: "1px solid #334155",
+    display: "flex",
+    alignItems: "center",
+    gap: "15px",
     marginBottom: "20px",
   }}
 >
-  <option value="">Select Monitor</option>
+  <h2
+    style={{
+      margin: 0,
+    }}
+  >
+    Response Time Analytics
+  </h2>
 
-  {monitors.map((monitor) => (
-    <option key={monitor.id} value={monitor.id}>
-      {monitor.url}
-    </option>
-  ))}
-</select>
-      <h2 style={{ marginBottom: "15px" }}>
-  Response Time Chart
-</h2>
+  <select
+    value={selectedMonitorId || ""}
+    onChange={(e) =>
+      setSelectedMonitorId(Number(e.target.value))
+    }
+    style={{
+      padding: "10px",
+      borderRadius: "8px",
+      background: "#1e293b",
+      color: "white",
+      border: "1px solid #334155",
+    }}
+  >
+    <option value="">Select Monitor</option>
 
+    {monitors.map((monitor) => (
+      <option key={monitor.id} value={monitor.id}>
+        {monitor.url}
+      </option>
+    ))}
+  </select>
+</div>
 <div
   style={{
     background: "#1e293b",
@@ -455,73 +513,202 @@ if (!isLoggedIn) {
     </LineChart>
   </ResponsiveContainer>
 </div>
-<h2 style={{ marginBottom: "15px" }}>
-  Recent Logs
-</h2>
-<div
-  style={{
-    display: "flex",
-    justifyContent: "space-between",
-    fontWeight: "bold",
-    marginBottom: "10px",
-    color: "#38bdf8",
-  }}
->
-  <span>Timestamp</span>
-  <span>Status</span>
-  <span>Response</span>
-</div>
-
 <div
   style={{
     background: "#1e293b",
     padding: "20px",
-    borderRadius: "12px",
+    borderRadius: "14px",
     border: "1px solid #334155",
     marginBottom: "30px",
   }}
 >
+  <h2
+    style={{
+      margin: "0 0 18px 0",
+      fontSize: "22px",
+      textAlign: "left",
+    }}
+  >
+    Recent Logs
+  </h2>
+
+  <div
+    style={{
+      display: "grid",
+      gridTemplateColumns: "1.5fr 1fr 1fr",
+      color: "#38bdf8",
+      fontWeight: "bold",
+      marginBottom: "12px",
+    }}
+  >
+    <span>Timestamp</span>
+    <span>Status</span>
+    <span style={{ textAlign: "right" }}>Response</span>
+  </div>
+
   {logs.map((log) => (
     <div
       key={log.id}
       style={{
-        display: "flex",
-        justifyContent: "space-between",
-        padding: "10px 0",
-        borderBottom: "1px solid #334155",
+        display: "grid",
+        gridTemplateColumns: "1.5fr 1fr 1fr",
+        padding: "12px 0",
+        borderTop: "1px solid #334155",
+        alignItems: "center",
       }}
     >
       <span>{new Date(log.checked_at).toLocaleString()}</span>
-      <span>{log.status}</span>
-      <span>{log.response_time || 0}ms</span>
+
+      <span
+        style={{
+          color:
+            log.status === "UP" ? "#22c55e" : "#ef4444",
+          fontWeight: "bold",
+        }}
+      >
+        {log.status}
+      </span>
+
+      <span style={{ textAlign: "right" }}>
+        {log.response_time || 0}ms
+      </span>
     </div>
   ))}
-</div>
-      <h2 style={{ marginBottom: "15px" }}>Incidents</h2>
+</div  ><h2
+  style={{
+    marginBottom: "20px",
+    textAlign: "left",
+  }}
+>
+  🚨 Incidents
+</h2>
 
-<div style={{ display: "grid", gap: "15px", marginBottom: "30px" }}>
+<div
+  style={{
+    display: "flex",
+    gap: "10px",
+    marginBottom: "20px",
+  }}
+>
+  <button
+  onClick={() => setIncidentFilter("ALL")}
+  style={{
+    background:
+      incidentFilter === "ALL"
+        ? "#2563eb"
+        : "#1e293b",
+    color: "white",
+    border: "1px solid #334155",
+    padding: "8px 16px",
+    borderRadius: "999px",
+    cursor: "pointer",
+    fontWeight: "bold",
+  }}
+>
+  All
+</button>
+
+ <button
+  onClick={() => setIncidentFilter("OPEN")}
+  style={{
+    background:
+      incidentFilter === "OPEN"
+        ? "#ef4444"
+        : "#1e293b",
+    color: "white",
+    border: "1px solid #334155",
+    padding: "8px 16px",
+    borderRadius: "999px",
+    cursor: "pointer",
+    fontWeight: "bold",
+  }}
+>
+  Open
+</button>
+<button
+  onClick={() => setIncidentFilter("RESOLVED")}
+  style={{
+    background:
+      incidentFilter === "RESOLVED"
+        ? "#22c55e"
+        : "#1e293b",
+    color: "white",
+    border: "1px solid #334155",
+    padding: "8px 16px",
+    borderRadius: "999px",
+    cursor: "pointer",
+    fontWeight: "bold",
+  }}
+>
+  Resolved
+</button>
+</div>
+
+<div 
+style={{ display: "grid", gap: "15px", marginBottom: "30px" , transition: "all 0.2s ease",}}>
   {incidents.length === 0 ? (
     <div style={monitorCardStyle}>
       <h3>No incidents 🎉</h3>
     </div>
   ) : (
-    incidents.map((incident) => (
-      <div key={incident.id} style={monitorCardStyle}>
+    filteredIncidents.map((incident) => (
+      <div
+      onMouseEnter={(e) => {
+  e.currentTarget.style.transform =
+    "translateY(-3px)";
+}}
+
+onMouseLeave={(e) => {
+  e.currentTarget.style.transform =
+    "translateY(0px)";
+}} key={incident.id} style={monitorCardStyle}>
         <div>
-          <h3>{incident.url}</h3>
-          <p style={{ color: "#94a3b8" }}>
-            Started: {new Date(incident.started_at).toLocaleString()}
-          </p>
+  <h3
+  
+  style={{
+    margin: 0,
+    fontSize: "22px",
+  }}
+>
+  {incident.url}
+</h3>
+         <p
+  style={{
+    color: "#94a3b8",
+    marginTop: "10px",
+  }}
+>
+  Started: {new Date(
+    incident.started_at
+  ).toLocaleString()}
+</p>
         </div>
 
         <span
+        onMouseEnter={(e) => {
+  e.currentTarget.style.transform =
+    "scale(1.05)";
+}}
+
+onMouseLeave={(e) => {
+  e.currentTarget.style.transform =
+    "scale(1)";
+}}
           style={{
-            ...statusBadgeStyle,
-            background:
-              incident.status === "OPEN"
-                ? "#dc2626"
-                : "#16a34a",
-          }}
+  background:
+    incident.status === "OPEN"
+      ? "#ef4444"
+      : "#22c55e",
+  color: "white",
+  border: "none",
+  padding: "10px 16px",
+  borderRadius: "999px",
+  fontSize: "12px",
+  fontWeight: "bold",
+  letterSpacing: "0.5px",
+  cursor: "pointer",
+  transition: "all 0.2s ease",
+}}
         >
           {incident.status}
         </span>
@@ -540,6 +727,15 @@ if (!isLoggedIn) {
     ...monitorCardStyle,
     cursor: "pointer",
   }}
+  onMouseEnter={(e) => {
+  e.currentTarget.style.transform =
+    "translateY(-4px)";
+}}
+
+onMouseLeave={(e) => {
+  e.currentTarget.style.transform =
+    "translateY(0px)";
+}}
   onClick={() => navigate(`/monitor/${monitor.id}`)}
 >
       <div style={{ textAlign: "left" }}>
@@ -618,15 +814,14 @@ if (!isLoggedIn) {
   </div>
 )}
       </div>
-
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "8px",
-          alignItems: "flex-end",
-        }}
-      >
+<div
+  style={{
+    display: "flex",
+    gap: "10px",
+    alignItems: "center",
+    flexWrap: "wrap",
+  }}
+>
         <span
           style={{
             ...statusBadgeStyle,
@@ -638,9 +833,20 @@ if (!isLoggedIn) {
                 : "#64748b",
           }}
         >
-          {monitor.status}
+          {monitor.status === "UP"
+  ? "🟢 UP"
+  : monitor.status === "DOWN"
+  ? "🔴 DOWN"
+  : "⚪ UNKNOWN"}
         </span>
         <button
+        onMouseEnter={(e) => {
+  e.currentTarget.style.transform = "scale(1.05)";
+}}
+
+onMouseLeave={(e) => {
+  e.currentTarget.style.transform = "scale(1)";
+}}
   onClick={(e) => {
     e.stopPropagation();
     console.log("Edit clicked");
@@ -648,22 +854,30 @@ if (!isLoggedIn) {
     setEditUrl(monitor.url);
     setEditInterval(monitor.interval_seconds);
   }}
-  style={{
-    background: "#2563eb",
-    color: "white",
-    border: "none",
-    padding: "8px 15px",
-    borderRadius: "8px",
-    cursor: "pointer",
-    fontSize: "12px",
-    fontWeight: "bold",
-  }}
+ style={{
+  background: "#2563eb",
+  color: "white",
+  border: "none",
+  padding: "10px 18px",
+  borderRadius: "999px",
+  cursor: "pointer",
+  fontSize: "12px",
+  fontWeight: "bold",
+  transition: "all 0.2s ease",
+}}
 >
-  Edit
+ ✏️ Edit
 </button>
     
 
         <button
+        onMouseEnter={(e) => {
+  e.currentTarget.style.transform = "scale(1.05)";
+}}
+
+onMouseLeave={(e) => {
+  e.currentTarget.style.transform = "scale(1)";
+}}
         onClick={(e) => {
   e.stopPropagation();
 
@@ -674,19 +888,19 @@ if (!isLoggedIn) {
   if (confirmed) {
     deleteMonitor(monitor.id);
   }
+}}style={{
+  background: "#ef4444",
+  color: "white",
+  border: "none",
+  padding: "10px 18px",
+  borderRadius: "999px",
+  cursor: "pointer",
+  fontSize: "12px",
+  fontWeight: "bold",
+  transition: "all 0.2s ease",
 }}
-          style={{
-            background: "#dc2626",
-            color: "white",
-            border: "none",
-            padding: "6px 10px",
-            borderRadius: "8px",
-            cursor: "pointer",
-            fontSize: "12px",
-            fontWeight: "bold",
-          }}
         >
-          Delete
+          🗑 Delete
         </button>
       </div>
     </div>
@@ -696,13 +910,12 @@ if (!isLoggedIn) {
     
   );
 }
-
 const formStyle: React.CSSProperties = {
   display: "flex",
-  gap: "10px",
-  marginBottom: "30px",
+  gap: "12px",
+  marginBottom: "0",
+  alignItems: "center",
 };
-
 const inputStyle: React.CSSProperties = {
   padding: "10px",
   borderRadius: "8px",
@@ -725,6 +938,8 @@ const cardStyle: React.CSSProperties = {
   padding: "20px",
   borderRadius: "12px",
   border: "1px solid #334155",
+  transition: "all 0.2s ease",
+boxShadow: "0 8px 20px rgba(0,0,0,0.25)",
 };
 
 const monitorCardStyle: React.CSSProperties = {
@@ -742,17 +957,16 @@ const monitorCardStyle: React.CSSProperties = {
   flexWrap: "wrap",
   gap: "12px",
   overflow: "hidden",
+  transition: "all 0.2s ease",
 };
-
 const statusBadgeStyle: React.CSSProperties = {
   color: "white",
- padding: "3px 10px",
-  borderRadius: "6px",
-fontSize: "11px",
+  padding: "5px 5px",
+  borderRadius: "999px",
+  fontSize: "12px",
   fontWeight: "bold",
   textAlign: "center",
-  minWidth: "35px",
-  
+  minWidth: "90px",
 };
 
 
