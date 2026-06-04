@@ -138,14 +138,44 @@ const interval = setInterval(() => {
         Back to Dashboard
       </button>
 
-      <h1>Monitor Details</h1>
+      <h1
+  style={{
+    fontSize: "42px",
+    marginBottom: "10px",
+  }}
+>
+  Monitor Details
+</h1>
 
-      <p>Monitor ID: {id}</p>
+    <p style={{ color: "#94a3b8" }}>
+  Monitor ID: #{id}
+</p>
 
 {monitor && (
   <>
-    <h2>{monitor.url}</h2>
-    <p>Interval: {monitor.interval_seconds}s</p>
+
+  <div
+  style={{
+    background: "#1e293b",
+    border: "1px solid #334155",
+    borderRadius: "16px",
+    padding: "24px",
+    marginTop: "20px",
+    marginBottom: "24px",
+  }}
+>
+   <h2
+  style={{
+    wordBreak: "break-all",
+    color: "#38bdf8",
+    marginBottom: "12px",
+  }}
+>
+  🌐 {monitor.url}
+</h2>
+   <p style={{ color: "#94a3b8" }}>
+  ⏱️ Interval: {monitor.interval_seconds}s
+</p>
 
     <div
   style={{
@@ -171,17 +201,97 @@ const interval = setInterval(() => {
   <p>Last Checked: {lastChecked}</p>
 </div>
 
-    {analytics && (
-      <>
-        <p>Uptime: {analytics.uptime}</p>
-        <p>Avg Response: {analytics.avgResponse}</p>
-        <p>Total Checks: {analytics.totalChecks}</p>
-      </>
-    )}
+   {analytics && (
+  <div
+    style={{
+      display: "grid",
+      gridTemplateColumns:
+        "repeat(auto-fit, minmax(180px, 1fr))",
+      gap: "15px",
+      marginTop: "20px",
+    }}
+  >
+    <div
+    onMouseEnter={(e) => {
+  e.currentTarget.style.transform =
+    "translateY(-5px)";
+}}
+
+onMouseLeave={(e) => {
+  e.currentTarget.style.transform =
+    "translateY(0)";
+}}
+      style={{
+        background: "#0f172a",
+        border: "1px solid #334155",
+        borderRadius: "12px",
+        padding: "16px",
+        transition: "all 0.3s ease",
+        cursor: "pointer",
+      }}
+    >
+      <p style={{ color: "#94a3b8" }}>
+        Uptime
+      </p>
+      <h2>{analytics.uptime}</h2>
+    </div>
+
+    <div
+    onMouseEnter={(e) => {
+  e.currentTarget.style.transform =
+    "translateY(-5px)";
+}}
+
+onMouseLeave={(e) => {
+  e.currentTarget.style.transform =
+    "translateY(0)";
+}}
+      style={{
+        background: "#0f172a",
+        border: "1px solid #334155",
+        borderRadius: "12px",
+        padding: "16px",
+        transition: "all 0.3s ease",
+       cursor: "pointer",
+      }}
+    >
+      <p style={{ color: "#94a3b8" }}>
+        Avg Response
+      </p>
+      <h2>{analytics.avgResponse}</h2>
+    </div>
+
+    <div
+    onMouseEnter={(e) => {
+  e.currentTarget.style.transform =
+    "translateY(-5px)";
+}}
+
+onMouseLeave={(e) => {
+  e.currentTarget.style.transform =
+    "translateY(0)";
+}}
+      style={{
+        background: "#0f172a",
+        border: "1px solid #334155",
+        borderRadius: "12px",
+        padding: "16px",
+        transition: "all 0.3s ease",
+        cursor: "pointer",
+      }}
+    >
+      <p style={{ color: "#94a3b8" }}>
+        Total Checks
+      </p>
+      <h2>{analytics.totalChecks}</h2>
+    </div>
+  </div>
+)}
+    </div>
   </>
 )}
 <h2 style={{ marginTop: "30px" }}>
-  Response Time Chart
+  📈 Response Time Chart
 </h2>
 
 <div
@@ -210,7 +320,7 @@ const interval = setInterval(() => {
 </div>
 
 <h2 style={{ marginTop: "30px" }}>
-  Recent Logs
+  📋 Recent Logs
 </h2>
 
 <div
@@ -268,9 +378,8 @@ const interval = setInterval(() => {
   
 </div>
 <h2 style={{ marginTop: "30px" }}>
-  Incident History
+  🚨 Incident History
 </h2>
-
 <div
   style={{
     background: "#1e293b",
