@@ -43,6 +43,9 @@ socket.on("connect", () => {
 socket.on("monitor:update", (data) => {
   console.log("Realtime monitor update:", data);
 });
+
+
+
     const fetchMonitors = async () => {
 
       

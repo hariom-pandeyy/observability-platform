@@ -3,6 +3,7 @@ import axios from "axios";
 import { pool } from "../db/db";
 import { sendDownAlertEmail, sendRecoveryEmail } from "../../utils/email";
 import dotenv from "dotenv";
+//import { getIO } from "../socket";
 dotenv.config();
 
 async function checkWebsites() {
@@ -94,6 +95,16 @@ if (openIncident.rows.length > 0) {
         console.log(
           `${monitor.url} is UP | ${responseTime}ms`
         );
+//try {
+  //getIO().emit("monitor:update", {
+ //   monitorId: monitor.id,
+    //url: monitor.url,
+    //status: "UP",
+   // responseTime,
+  //});
+//} catch (err) {
+  //console.log("Socket emit skipped:", (err as any).message);
+//}
 
       } catch (error) {
   console.log("AXIOS ERROR:", (error as any).message);
@@ -109,6 +120,16 @@ if (openIncident.rows.length > 0) {
       null
     ]
   );
+//try {
+ // getIO().emit("monitor:update", {
+   // monitorId: monitor.id,
+    //url: monitor.url,
+    //status: "DOWN",
+    //responseTime: null,
+  //});
+//} catch (err) {
+  //console.log("Socket emit skipped:", (err as any).message);
+//}
 
   const existingIncident = await pool.query(
     `SELECT * FROM incidents
