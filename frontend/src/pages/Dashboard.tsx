@@ -4,8 +4,9 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 import {
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
+  CartesianGrid,
   XAxis,
   YAxis,
   Tooltip,
@@ -502,19 +503,40 @@ if (!isLoggedIn) {
     height: "300px",
   }}
 >
-  <ResponsiveContainer width="100%" height="100%">
-    <LineChart data={chartData}>
-      <XAxis dataKey="time" />
-      <YAxis />
-      <Tooltip />
-      <Line
-        type="monotone"
-        dataKey="response"
-        stroke="#38bdf8"
-        strokeWidth={2}
+  <ResponsiveContainer width="100%" height={260}>
+      <AreaChart data={chartData}>
+      <CartesianGrid
+      strokeDasharray="3.3"
+      stroke="#334155"
       />
-    </LineChart>
-  </ResponsiveContainer>
+        <XAxis dataKey="time"
+        stroke="#64748b" />
+        <YAxis
+         stroke="#64748b" />
+        <Tooltip
+        contentStyle={{
+          background: "#1e293b",
+          border:"1px solid #334155",
+          borderRadius:"10px",
+          color:"white",
+        }} />
+        <Area
+          type="monotone"
+          dataKey="response"
+          stroke="#38bdf8"
+          fill="#38bdf8"
+          fillOpacity={0.25}
+          strokeWidth={2}
+          dot={{
+            r:4,
+            fill:"#38bdf8",
+          }}
+          activeDot={{
+            r:8,
+          }}
+        />
+      </AreaChart>
+    </ResponsiveContainer>
 </div>
 <div
   style={{

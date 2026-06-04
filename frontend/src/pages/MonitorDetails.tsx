@@ -2,8 +2,9 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import {
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
+  CartesianGrid,
   XAxis,
   YAxis,
   Tooltip,
@@ -305,17 +306,38 @@ onMouseLeave={(e) => {
   }}
 >
  <ResponsiveContainer width="100%" height={260}>
-    <LineChart data={chartData}>
-      <XAxis dataKey="time" />
-      <YAxis />
-      <Tooltip />
-      <Line
+    <AreaChart data={chartData}>
+    <CartesianGrid
+    strokeDasharray="3.3"
+    stroke="#334155"
+    />
+      <XAxis dataKey="time"
+      stroke="#64748b" />
+      <YAxis
+       stroke="#64748b" />
+      <Tooltip
+      contentStyle={{
+        background: "#1e293b",
+        border:"1px solid #334155",
+        borderRadius:"10px",
+        color:"white",
+      }} />
+      <Area
         type="monotone"
         dataKey="response"
         stroke="#38bdf8"
+        fill="#38bdf8"
+        fillOpacity={0.25}
         strokeWidth={2}
+        dot={{
+          r:4,
+          fill:"#38bdf8",
+        }}
+        activeDot={{
+          r:8,
+        }}
       />
-    </LineChart>
+    </AreaChart>
   </ResponsiveContainer>
 </div>
 
