@@ -263,18 +263,46 @@ if (!isLoggedIn) {
       }}
     >
       <div
-        style={{
-          background: "#1e293b",
-          padding: "30px",
-          borderRadius: "12px",
-          width: "350px",
-        }}
-      >
-        <h2>
-          {authMode === "login"
-            ? "Login"
-            : "Register"}
-        </h2>
+  style={{
+    background: "#1e293b",
+    padding: "36px",
+    borderRadius: "18px",
+    width: "420px",
+    border: "1px solid #334155",
+    boxShadow: "0 25px 60px rgba(0,0,0,0.45)",
+  }}
+> 
+<div
+  style={{
+    fontSize: "42px",
+    textAlign: "center",
+    marginBottom: "10px",
+  }}
+>
+  📡
+</div>
+<h2
+  style={{
+    textAlign: "center",
+    fontSize: "30px",
+    marginBottom: "8px",
+  
+  }}
+>
+  {authMode === "login" ? "Welcome Back" : "Create Account"}
+</h2>
+
+<p
+  style={{
+    textAlign: "center",
+    color: "#94a3b8",
+    marginBottom: "28px",
+  }}
+>
+  {authMode === "login"
+    ? "Login to manage your monitors"
+    : "Start monitoring your services"}
+</p>
         
     
         <input
@@ -306,19 +334,30 @@ if (!isLoggedIn) {
         />
 
         <button
+        onMouseEnter={(e) => {
+  e.currentTarget.style.transform = "translateY(-2px)";
+}}
+
+onMouseLeave={(e) => {
+  e.currentTarget.style.transform = "translateY(0)";
+}}
           onClick={handleAuth}
           style={{
-            width: "100%",
-            padding: "10px",
-            background: "#2563eb",
-            color: "white",
-            border: "none",
-            cursor: "pointer",
-          }}
+  width: "100%",
+  padding: "14px",
+  background: "#2563eb",
+  color: "white",
+  border: "none",
+  borderRadius: "10px",
+  cursor: "pointer",
+  fontSize: "15px",
+  fontWeight: "bold",
+  marginTop: "4px",
+  transition: "all 0.3s ease",
+  
+}}
         >
-          {authMode === "login"
-            ? "Login"
-            : "Register"}
+        {authMode === "login" ? "Login →" : "Create Account →"}
         </button>
 
         <p>
@@ -942,11 +981,16 @@ const formStyle: React.CSSProperties = {
   alignItems: "center",
 };
 const inputStyle: React.CSSProperties = {
-  padding: "10px",
-  borderRadius: "8px",
+  width: "100%",
+  padding: "14px 16px",
+  marginBottom: "12px",
+  borderRadius: "10px",
   border: "1px solid #334155",
-  background: "#1e293b",
+  background: "#0f172a",
   color: "white",
+  outline: "none",
+  fontSize: "15px",
+  boxSizing: "border-box",
 };
 
 const buttonStyle: React.CSSProperties = {

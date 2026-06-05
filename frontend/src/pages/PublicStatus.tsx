@@ -17,6 +17,18 @@ function PublicStatus() {
 
   fetchPublicStatus();
 }, []);
+
+const total = monitors.length;
+
+const operational = monitors.filter(
+  (monitor) => monitor.status === "UP"
+).length;
+
+const down = monitors.filter(
+  (monitor) => monitor.status === "DOWN"
+).length;
+
+const allOperational = down === 0;
   return (
     <div
       style={{
@@ -26,7 +38,101 @@ function PublicStatus() {
         padding: "30px",
       }}
     >
-      <h1>Public Status Page</h1>
+      <div
+  style={{
+    maxWidth: "1100px",
+    margin: "0 auto",
+  }}
+>
+  <div
+    style={{
+      textAlign: "center",
+      marginBottom: "30px",
+    }}
+  >
+    <h1
+      style={{
+        fontSize: "42px",
+        marginBottom: "10px",
+      }}
+    >
+      Status Page
+    </h1>
+
+    <p
+      style={{
+        color: "#94a3b8",
+        fontSize: "18px",
+      }}
+    >
+      Live uptime status of monitored services
+    </p>
+  </div>
+  <div
+  style={{
+    display: "flex",
+    gap: "20px",
+    marginBottom: "30px",
+    justifyContent: "center",
+    flexWrap: "wrap",
+  }}
+>
+  <div
+    style={{
+      background: "#1e293b",
+      padding: "20px",
+      borderRadius: "12px",
+      minWidth: "180px",
+      textAlign: "center",
+    }}
+  >
+    <h3>Total Services</h3>
+    <h2>{total}</h2>
+  </div>
+
+  <div
+    style={{
+      background: "#16a34a",
+      padding: "20px",
+      borderRadius: "12px",
+      minWidth: "180px",
+      textAlign: "center",
+    }}
+  >
+    <h3>🟢 Operational</h3>
+    <h2>{operational}</h2>
+  </div>
+
+  <div
+    style={{
+      background: "#dc2626",
+      padding: "20px",
+      borderRadius: "12px",
+      minWidth: "180px",
+      textAlign: "center",
+    }}
+  >
+    <h3>🔴 Down</h3>
+    <h2>{down}</h2>
+  </div>
+</div>
+<div
+  style={{
+    background: allOperational
+      ? "#16a34a"
+      : "#dc2626",
+    padding: "18px",
+    borderRadius: "12px",
+    textAlign: "center",
+    marginBottom: "30px",
+    fontWeight: "bold",
+    fontSize: "18px",
+  }}
+>
+  {allOperational
+    ? "✅ All Systems Operational"
+    : "⚠️ Some Systems Are Experiencing Issues"}
+</div>
     {monitors.map((monitor) => (
   <div
     key={monitor.id}
@@ -37,7 +143,9 @@ function PublicStatus() {
       marginTop: "10px",
     }}
   >
-    <h3>{monitor.url}</h3>
+    <h3>
+  🌐 {monitor.url}
+</h3>
     <span
   style={{
     background:
@@ -59,8 +167,25 @@ function PublicStatus() {
     </p>
   </div>
 ))}
+      </div>
+      <div
+  style={{
+    textAlign: "center",
+    marginTop: "40px",
+    color: "#94a3b8",
+    fontSize: "14px",
+  }}
+>
+  Powered by Observability Platform 🚀
+</div>
     </div>
+
+    
   );
+  
+  
 }
+
+
 
 export default PublicStatus;
