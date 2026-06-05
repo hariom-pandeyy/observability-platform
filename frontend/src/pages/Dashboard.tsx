@@ -981,16 +981,12 @@ const formStyle: React.CSSProperties = {
   alignItems: "center",
 };
 const inputStyle: React.CSSProperties = {
-  width: "100%",
-  padding: "14px 16px",
-  marginBottom: "12px",
-  borderRadius: "10px",
+  padding: "10px",
+  borderRadius: "8px",
   border: "1px solid #334155",
   background: "#0f172a",
   color: "white",
   outline: "none",
-  fontSize: "15px",
-  boxSizing: "border-box",
 };
 
 const buttonStyle: React.CSSProperties = {
