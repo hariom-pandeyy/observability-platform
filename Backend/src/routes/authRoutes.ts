@@ -6,6 +6,7 @@ import crypto from "crypto";
 import { sendVerificationEmail } from "../../utils/email";
 
 import { sendForgotPasswordEmail } from "../../utils/email";
+import { authMiddleware } from "../Middleware/Middleware";
 
 const router = express.Router();
 
@@ -243,6 +244,48 @@ router.post("/reset-password", async (req, res) => {
     res.status(500).json({
       message: "Server error",
     });
+  }
+});
+
+router.get("/me", authMiddleware, async (req: any, res) => {
+  try {
+    const userId = req.userId;
+
+    const userResult = await pool.query(
+      "SELECT id, email, created_at FROM users WHERE id = $1",
+      [userId]
+    );
+
+    const monitorResult = await pool.query(
+      `
+      SELECT 
+        COUNT(*) AS total_monitors
+      FROM monitors
+      WHERE user_id = $1
+      `,
+      [userId]
+    );
+
+    const incidentResult = await pool.query(
+      `
+      SELECT COUNT(*) AS total_incidents
+      FROM incidents i
+      JOIN monitors m ON i.monitor_id = m.id
+      WHERE m.user_id = $1
+      `,
+      [userId]
+    );
+
+    res.json({
+      user: userResult.rows[0],
+      stats: {
+        totalMonitors: Number(monitorResult.rows[0].total_monitors),
+        totalIncidents: Number(incidentResult.rows[0].total_incidents),
+      },
+    });
+  } catch (error) {
+    console.error("Profile error:", error);
+    res.status(500).json({ message: "Server error" });
   }
 });
 

@@ -1,7 +1,7 @@
 .landing {
   min-height: 100vh;
-  background: #ffffff;
-  color: #111827;
+  background: #0f172a;
+  color: white;
   font-family: Inter, system-ui, sans-serif;
 }
 
@@ -11,9 +11,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #e5e7eb;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(14px);
+  border-bottom: 1px solid #1e293b;
+  background: #0f172a;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -55,14 +54,14 @@ footer span {
   max-width: 900px;
   margin: 22px auto;
   line-height: 1.05;
-  color: #111827 !important;
+  color: white !important;
   opacity: 1 !important;
   font-weight: 800;
 }
 
 .hero-text {
   font-size: 20px;
-  color: #4b5563;
+  color: #cbd5e1;
   max-width: 720px;
   margin: 0 auto 32px;
 }
@@ -82,15 +81,16 @@ footer span {
 .dashboard-preview {
   width: 780px;
   max-width: 92%;
-  height: 330px;
+
   margin: 60px auto 0;
   border-radius: 24px;
   background: rgba(255, 255, 255, 0.75);
   box-shadow: 0 30px 80px rgba(124, 58, 237, 0.25);
   border: 1px solid #e5e7eb;
-  transform: rotate(-3deg);
+  transform: rotate(-1deg);
   position: relative;
   animation: float 4s ease-in-out infinite;
+  overflow: hidden;
 }
 
 .metric {
@@ -211,7 +211,7 @@ footer {
   }
 
   .dashboard-preview {
-    height: 260px;
+min-height: 650px;
   }
 
   .chart {
@@ -355,11 +355,12 @@ footer {
   padding: 80px 20px;
   text-align: center;
   background: white;
+   color: #0f172a;
 }
 
 .tech-stack h2 {
   margin-bottom: 40px;
-  color: #111827;
+ color: #0f172a;
 }
 
 .tech-grid {

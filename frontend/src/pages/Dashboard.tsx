@@ -420,6 +420,21 @@ onMouseLeave={(e) => {
 
   <div style={{ textAlign: "right" }}>
     <button
+  onClick={() => navigate("/profile")}
+  style={{
+    background: "#2563eb",
+    color: "white",
+    border: "none",
+    padding: "10px 18px",
+    borderRadius: "10px",
+    cursor: "pointer",
+    marginRight: "10px",
+    fontWeight: "600",
+  }}
+>
+  Profile
+</button>
+    <button
       onClick={logout}
       style={{
         background: "#dc2626",

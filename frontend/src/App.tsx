@@ -5,6 +5,7 @@ import PublicStatus from "./pages/PublicStatus";
 import ResetPassword from "./pages/ResetPassword";
 import ForgotPassword from "./pages/ForgotPassword";
 import LandingPage from "./pages/LandingPage";
+import Profile from "./pages/Profile";
 
 
 function App() {
@@ -12,6 +13,7 @@ function App() {
     <Routes>
        <Route path="/" element={<LandingPage />} />
       <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/profile" element={<Profile />} />
       <Route path="/monitor/:id" element={<MonitorDetails />} />
       <Route path="/status" element={<PublicStatus />} />
       <Route path="/reset-password" element={<ResetPassword />} />
