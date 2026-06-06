@@ -30,6 +30,8 @@ const down = monitors.filter(
 
 const allOperational = down === 0;
   return (
+
+    
     <div
       style={{
         minHeight: "100vh",
@@ -38,6 +40,36 @@ const allOperational = down === 0;
         padding: "30px",
       }}
     >
+<div
+  style={{
+    height: "70px",
+    padding: "0 60px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderBottom: "1px solid #1e293b",
+    background: "#0f172a",
+  }}
+>
+  <h2 style={{ margin: 0, color: "white" }}>
+    Observability
+    <span style={{ color: "#7c3aed" }}>Pro</span>
+  </h2>
+
+  <a
+  href="/"
+  style={{
+    color: "white",
+    textDecoration: "none",
+    background: "#7c3aed",
+    padding: "10px 18px",
+    borderRadius: "10px",
+    fontWeight: "700",
+  }}
+>
+  Back to Home
+</a>
+</div>
       <div
   style={{
     maxWidth: "1100px",
@@ -177,7 +209,11 @@ const allOperational = down === 0;
   }}
 >
   Powered by Observability Platform 🚀
+
+  
 </div>
+
+
     </div>
 
     

@@ -4,11 +4,14 @@ import MonitorDetails from "./pages/MonitorDetails";
 import PublicStatus from "./pages/PublicStatus";
 import ResetPassword from "./pages/ResetPassword";
 import ForgotPassword from "./pages/ForgotPassword";
+import LandingPage from "./pages/LandingPage";
+
 
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Dashboard />} />
+       <Route path="/" element={<LandingPage />} />
+      <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/monitor/:id" element={<MonitorDetails />} />
       <Route path="/status" element={<PublicStatus />} />
       <Route path="/reset-password" element={<ResetPassword />} />
