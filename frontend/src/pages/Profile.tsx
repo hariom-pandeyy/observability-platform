@@ -12,7 +12,7 @@ useEffect(() => {
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        "http://localhost:5000/api/auth/me",
+       `https://observability-platform-xzrf.onrender.com/api/auth/me`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -22,8 +22,9 @@ useEffect(() => {
 
       setProfile(res.data);
     } catch (error) {
-      console.error(error);
-    }
+  console.error(error);
+  alert("Profile API failed");
+}
   };
 
   fetchProfile();
