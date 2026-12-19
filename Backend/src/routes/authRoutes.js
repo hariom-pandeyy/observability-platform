@@ -25,7 +25,7 @@ router.post("/register", async (req, res) => {
         }
         // check if user already exists
         const existingUser = await db_1.pool.query("SELECT * FROM users WHERE email = $1", [email]);
-        if (existingUser.rows.length > 0) {
+        if (existingUser.rows.length > 0 && existingUser.rows[0].is_verified) {
             return res.status(400).json({
                 message: "User already exists",
             });
@@ -33,19 +33,55 @@ router.post("/register", async (req, res) => {
         // hash password
         const hashedPassword = await bcrypt_1.default.hash(password, 10);
         const verificationToken = crypto_1.default.randomBytes(32).toString("hex");
-        // insert user
-        const newUser = await db_1.pool.query(`INSERT INTO users
-   (email, password, is_verified, verification_token)
-   VALUES ($1, $2, $3, $4)
-   RETURNING id, email`, [
-            email,
-            hashedPassword,
-            false,
-            verificationToken,
-        ]);
-        await (0, email_1.sendVerificationEmail)(email, verificationToken);
+        const hasBrevoConfig = Boolean(process.env.BREVO_API_KEY?.trim() && process.env.EMAIL_USER?.trim());
+        let userId;
+        const isExistingUnverified = existingUser.rows.length > 0;
+        if (isExistingUnverified) {
+            const updatedUser = await db_1.pool.query(`UPDATE users
+         SET password = $1,
+             is_verified = $2,
+             verification_token = $3
+         WHERE id = $4
+         RETURNING id, email`, [
+                hashedPassword,
+                !hasBrevoConfig,
+                hasBrevoConfig ? verificationToken : null,
+                existingUser.rows[0].id,
+            ]);
+            userId = updatedUser.rows[0].id;
+        }
+        else {
+            const newUser = await db_1.pool.query(`INSERT INTO users
+         (email, password, is_verified, verification_token)
+         VALUES ($1, $2, $3, $4)
+         RETURNING id, email`, [
+                email,
+                hashedPassword,
+                !hasBrevoConfig,
+                hasBrevoConfig ? verificationToken : null,
+            ]);
+            userId = newUser.rows[0].id;
+        }
+        if (!hasBrevoConfig) {
+            return res.status(201).json({
+                message: "Account created successfully! You can now log in.",
+            });
+        }
+        try {
+            await (0, email_1.sendVerificationEmail)(email, verificationToken);
+        }
+        catch (emailErr) {
+            console.error("Verification email failed:", emailErr);
+            if (!isExistingUnverified) {
+                await db_1.pool.query("DELETE FROM users WHERE id = $1", [userId]);
+            }
+            const reason = emailErr instanceof Error ? emailErr.message : "Email delivery failed";
+            return res.status(502).json({
+                message: `Failed to send verification email: ${reason}`,
+            });
+        }
         return res.status(201).json({
-            message: " verification email sent. Please verify your email before logging in",
+            message: "Verification email sent. Please verify your email before logging in",
         });
     }
     catch (error) {
