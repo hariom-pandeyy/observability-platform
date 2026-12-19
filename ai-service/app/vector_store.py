@@ -1,12 +1,15 @@
 import io
+import math
 import os
 import re
 import uuid
 from functools import lru_cache
 from typing import Optional
 
+import httpx
 from docx import Document as DocxDocument
-from langchain_huggingface import HuggingFaceEmbeddings
+from huggingface_hub import InferenceClient
+from langchain_core.embeddings import Embeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pypdf import PdfReader
 from qdrant_client import QdrantClient
@@ -23,17 +26,111 @@ from qdrant_client.models import (
 from app.config import settings
 from app.schemas import Citation
 
-VECTOR_SIZE = 384  # Output dimension of sentence-transformers/all-MiniLM-L6-v2
+VECTOR_SIZE = 384  # Shared dimension for all-MiniLM-L6-v2 and Gemini 384-dim embeddings
+
+
+def _l2_normalize(vec: list[float]) -> list[float]:
+    norm = math.sqrt(sum(v * v for v in vec))
+    if norm == 0:
+        return vec
+    return [v / norm for v in vec]
+
+
+def _mean_pool_if_nested(raw: object) -> list[float]:
+    """Convert HF feature-extraction output (1D or 2D token matrix) into a 1D vector."""
+    if hasattr(raw, "tolist"):
+        raw = raw.tolist()  # type: ignore[union-attr]
+    if isinstance(raw, list) and raw and isinstance(raw[0], list):
+        dim = len(raw[0])
+        count = len(raw)
+        pooled = [sum(row[i] for row in raw) / count for i in range(dim)]
+        return _l2_normalize([float(x) for x in pooled])
+    if isinstance(raw, list):
+        return _l2_normalize([float(x) for x in raw])
+    raise ValueError("Unexpected embedding response format.")
+
+
+class RemoteEmbeddings(Embeddings):
+    """Low-memory HTTP embeddings compatible with Render 512MB tier.
+
+    Uses Hugging Face Inference API when HF_TOKEN is configured, and falls back
+    to Gemini 384-dim embeddings so zero PyTorch RAM is consumed in-container.
+    """
+
+    def __init__(self) -> None:
+        self.hf_token = (
+            settings.hf_token.strip()
+            or os.getenv("HUGGINGFACEHUB_API_TOKEN", "").strip()
+        )
+        self.hf_client = (
+            InferenceClient(token=self.hf_token, timeout=30.0)
+            if self.hf_token
+            else None
+        )
+
+    def _embed_with_hf(self, texts: list[str]) -> list[list[float]]:
+        assert self.hf_client is not None
+        vectors: list[list[float]] = []
+        for text in texts:
+            raw = self.hf_client.feature_extraction(
+                text, model=settings.hf_embedding_model
+            )
+            vectors.append(_mean_pool_if_nested(raw))
+        return vectors
+
+    def _embed_with_gemini(self, texts: list[str]) -> list[list[float]]:
+        api_key = settings.gemini_api_key.strip()
+        if not api_key:
+            raise ValueError("GEMINI_API_KEY is not configured for embeddings.")
+
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"gemini-embedding-001:batchEmbedContents?key={api_key}"
+        )
+        vectors: list[list[float]] = []
+        with httpx.Client(timeout=30.0) as client:
+            for start in range(0, len(texts), 50):
+                batch = texts[start : start + 50]
+                payload = {
+                    "requests": [
+                        {
+                            "model": "models/gemini-embedding-001",
+                            "content": {"parts": [{"text": t}]},
+                            "outputDimensionality": VECTOR_SIZE,
+                        }
+                        for t in batch
+                    ]
+                }
+                res = client.post(url, json=payload)
+                if not res.is_success:
+                    raise RuntimeError(
+                        f"Gemini embedding error ({res.status_code}): {res.text}"
+                    )
+                data = res.json()
+                for item in data.get("embeddings", []):
+                    vectors.append(
+                        _l2_normalize([float(x) for x in item.get("values", [])])
+                    )
+        return vectors
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        if not texts:
+            return []
+        if self.hf_client is not None:
+            try:
+                return self._embed_with_hf(texts)
+            except Exception:
+                pass
+        return self._embed_with_gemini(texts)
+
+    def embed_query(self, text: str) -> list[float]:
+        return self.embed_documents([text])[0]
 
 
 @lru_cache(maxsize=1)
-def get_embeddings() -> HuggingFaceEmbeddings:
-    """Lazily load and cache the Hugging Face sentence-transformer model."""
-    return HuggingFaceEmbeddings(
-        model_name=settings.hf_embedding_model,
-        model_kwargs={"device": "cpu"},
-        encode_kwargs={"normalize_embeddings": True},
-    )
+def get_embeddings() -> RemoteEmbeddings:
+    """Return a cached low-memory HTTP embeddings client."""
+    return RemoteEmbeddings()
 
 
 @lru_cache(maxsize=1)

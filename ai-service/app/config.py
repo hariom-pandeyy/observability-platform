@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     qdrant_api_key: str = ""
     qdrant_collection: str = "observability_knowledge"
     hf_embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    hf_token: str = ""
     chunk_size: int = 800
     chunk_overlap: int = 120
     port: int = 8000
