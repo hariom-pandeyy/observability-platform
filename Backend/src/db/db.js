@@ -9,8 +9,13 @@ const dotenv_1 = __importDefault(require("dotenv"));
 dotenv_1.default.config();
 exports.pool = new pg_1.Pool({
     connectionString: process.env.DATABASE_URL,
-    ssl: {
-        rejectUnauthorized: false,
-    },
+    ssl: process.env.DB_SSL === "false"
+        ? false
+        : {
+            rejectUnauthorized: false,
+        },
+});
+exports.pool.on("error", (err) => {
+    console.error("PostgreSQL pool idle client error:", err.message);
 });
 //# sourceMappingURL=db.js.map

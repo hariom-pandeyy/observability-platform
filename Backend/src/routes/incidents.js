@@ -12,7 +12,8 @@ router.get("/", Middleware_1.authMiddleware, async (req, res) => {
         const result = await db_1.pool.query(`SELECT incidents.*, monitors.url
          FROM incidents
          JOIN monitors ON incidents.monitor_id = monitors.id
-         ORDER BY incidents.started_at DESC`);
+         WHERE monitors.user_id = $1
+         ORDER BY incidents.started_at DESC`, [req.userId]);
         res.json(result.rows);
     }
     catch (err) {

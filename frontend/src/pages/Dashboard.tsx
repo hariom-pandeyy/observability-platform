@@ -2,6 +2,10 @@ import { io } from "socket.io-client";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../config/api";
+import { IncidentRcaPanel } from "../components/IncidentRcaPanel";
+import { RunbookModal } from "../components/RunbookModal";
+import { AiCopilotDrawer } from "../components/AiCopilotDrawer";
 
 import {
   AreaChart,
@@ -26,6 +30,7 @@ const [editUrl, setEditUrl] = useState("");
 const [editInterval, setEditInterval] = useState(60);
 const [incidentFilter, setIncidentFilter] = useState("ALL");
 const [selectedMonitorId, setSelectedMonitorId] = useState<number | null>(null);
+const [runbookModalOpen, setRunbookModalOpen] = useState(false);
 const navigate = useNavigate();
 
 const [logs, setLogs] = useState<any[]>([]);
@@ -35,7 +40,7 @@ const [isLoggedIn, setIsLoggedIn] = useState(
 const [authMode, setAuthMode] = useState<"login" | "register">("login");
 
   useEffect(() => {
-    const socket = io("https://observability-platform-xzrf.onrender.com");
+    const socket = io(API_BASE_URL);
 
 socket.on("connect", () => {
   console.log("Connected to websocket:", socket.id);
@@ -57,7 +62,7 @@ socket.on("monitor:update", (data) => {
   return;
 }
 
-      const res = await axios.get("https://observability-platform-xzrf.onrender.com/api/monitors", {
+      const res = await axios.get(`${API_BASE_URL}/api/monitors`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -66,7 +71,7 @@ socket.on("monitor:update", (data) => {
       const monitorsWithStatus = await Promise.all(
   res.data.map(async (monitor: any) => {
     const statusRes = await axios.get(
-      `https://observability-platform-xzrf.onrender.com/api/monitors/${monitor.id}/status`,
+      `${API_BASE_URL}/api/monitors/${monitor.id}/status`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -75,7 +80,7 @@ socket.on("monitor:update", (data) => {
     );
 
     const analyticsRes = await axios.get(
-      `https://observability-platform-xzrf.onrender.com/api/monitors/${monitor.id}/analytics`,
+      `${API_BASE_URL}/api/monitors/${monitor.id}/analytics`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -93,7 +98,7 @@ socket.on("monitor:update", (data) => {
 
       setMonitors(monitorsWithStatus);
       const incidentsRes = await axios.get(
-  "https://observability-platform-xzrf.onrender.com/api/incidents",
+  `${API_BASE_URL}/api/incidents`,
   {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -104,7 +109,7 @@ socket.on("monitor:update", (data) => {
 setIncidents(incidentsRes.data);
 if (res.data.length > 0) {
  const logsRes = await axios.get(
- `https://observability-platform-xzrf.onrender.com/api/monitors/${selectedMonitorId || res.data[0].id}/logs`,
+ `${API_BASE_URL}/api/monitors/${selectedMonitorId || res.data[0].id}/logs`,
   {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -140,7 +145,7 @@ return () => clearInterval(intervalId);
     const token = localStorage.getItem("token");
 
     await axios.post(
-      "https://observability-platform-xzrf.onrender.com/api/monitors",
+      `${API_BASE_URL}/api/monitors`,
       {
         url,
         interval,
@@ -166,7 +171,7 @@ const handleAuth = async () => {
         : "register";
 
     const res = await axios.post(
-      `https://observability-platform-xzrf.onrender.com/api/auth/${endpoint}`,
+      `${API_BASE_URL}/api/auth/${endpoint}`,
       {
         email,
         password,
@@ -203,7 +208,7 @@ const deleteMonitor = async (id: number) => {
     const token = localStorage.getItem("token");
 
     await axios.delete(
-      `https://observability-platform-xzrf.onrender.com/api/monitors/${id}`,
+      `${API_BASE_URL}/api/monitors/${id}`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -223,7 +228,7 @@ const updateMonitor = async () => {
     const token = localStorage.getItem("token");
 
     await axios.put(
-      `https://observability-platform-xzrf.onrender.com/api/monitors/${editingMonitor.id}`,
+      `${API_BASE_URL}/api/monitors/${editingMonitor.id}`,
       {
         url: editUrl,
         interval: editInterval,
@@ -419,6 +424,21 @@ onMouseLeave={(e) => {
   </div>
 
   <div style={{ textAlign: "right" }}>
+    <button
+  onClick={() => setRunbookModalOpen(true)}
+  style={{
+    background: "linear-gradient(135deg, #2563eb, #7c3aed)",
+    color: "white",
+    border: "none",
+    padding: "10px 18px",
+    borderRadius: "10px",
+    cursor: "pointer",
+    marginRight: "10px",
+    fontWeight: "600",
+  }}
+>
+  📚 Runbooks (AI RAG)
+</button>
     <button
   onClick={() => navigate("/profile")}
   style={{
@@ -791,7 +811,12 @@ onMouseLeave={(e) => {
         >
           {incident.status}
         </span>
- 
+
+        <IncidentRcaPanel
+          incidentId={incident.id}
+          incidentStatus={incident.status}
+        />
+
       </div>
     ))
   )}
@@ -985,6 +1010,12 @@ onMouseLeave={(e) => {
     </div>
   ))}
 </div>
+      <RunbookModal
+        open={runbookModalOpen}
+        onClose={() => setRunbookModalOpen(false)}
+        monitors={monitors}
+      />
+      <AiCopilotDrawer selectedMonitorId={selectedMonitorId} />
       </div>
     
   );

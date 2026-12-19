@@ -1,0 +1,22 @@
+# Environment files
+.env
+*.env
+!.env.example
+!*.env.example
+
+# Node & build outputs
+node_modules/
+dist/
+build/
+
+# Python & AI Service
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+ai-service/qdrant_storage/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

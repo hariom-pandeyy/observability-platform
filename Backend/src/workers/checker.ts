@@ -42,7 +42,7 @@ lastChecked[monitor.id] = now;
 
       try {
 
-        await axios.get(monitor.url, {
+        const axiosRes = await axios.get(monitor.url, {
   timeout: 15000,
   validateStatus: () => true,
 });
@@ -53,12 +53,14 @@ lastChecked[monitor.id] = now;
         // save UP log
         await pool.query(
           `INSERT INTO monitor_logs
-           (monitor_id, status, response_time)
-           VALUES ($1, $2, $3)`,
+           (monitor_id, status, response_time, status_code, error_message)
+           VALUES ($1, $2, $3, $4, $5)`,
           [
             monitor.id,
             "UP",
-            responseTime
+            responseTime,
+            axiosRes.status,
+            axiosRes.status >= 400 ? `HTTP ${axiosRes.status}` : null,
           ]
         );
         const openIncident = await pool.query(
@@ -107,17 +109,23 @@ if (openIncident.rows.length > 0) {
 //}
 
       } catch (error) {
-  console.log("AXIOS ERROR:", (error as any).message);
+  const errObj = error as { code?: string; message?: string };
+  const errDetail = errObj?.code
+    ? `${errObj.code}: ${errObj.message || "Request failed"}`
+    : errObj?.message || "Unknown network error";
+  console.log("AXIOS ERROR:", errDetail);
 
   // save DOWN log
   await pool.query(
     `INSERT INTO monitor_logs
-     (monitor_id, status, response_time)
-     VALUES ($1, $2, $3)`,
+     (monitor_id, status, response_time, status_code, error_message)
+     VALUES ($1, $2, $3, $4, $5)`,
     [
       monitor.id,
       "DOWN",
-      null
+      null,
+      null,
+      errDetail,
     ]
   );
 //try {

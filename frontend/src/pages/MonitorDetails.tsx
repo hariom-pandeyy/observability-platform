@@ -1,6 +1,9 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { API_BASE_URL } from "../config/api";
+import { IncidentRcaPanel } from "../components/IncidentRcaPanel";
+import { AiCopilotDrawer } from "../components/AiCopilotDrawer";
 import {
   AreaChart,
   Area,
@@ -27,7 +30,7 @@ const [analytics, setAnalytics] = useState<any>(null);
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        "https://observability-platform-xzrf.onrender.com/api/monitors",
+        `${API_BASE_URL}/api/monitors`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -43,7 +46,7 @@ const [analytics, setAnalytics] = useState<any>(null);
 
 
       const statusRes = await axios.get(
-  `https://observability-platform-xzrf.onrender.com/api/monitors/${id}/status`,
+  `${API_BASE_URL}/api/monitors/${id}/status`,
   {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -55,7 +58,7 @@ const [analytics, setAnalytics] = useState<any>(null);
 setStatus(statusRes.data.status);
 
 const analyticsRes = await axios.get(
-  `https://observability-platform-xzrf.onrender.com/api/monitors/${id}/analytics`,
+  `${API_BASE_URL}/api/monitors/${id}/analytics`,
   {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -66,7 +69,7 @@ const analyticsRes = await axios.get(
 
 setAnalytics(analyticsRes.data);
 const logsRes = await axios.get(
-  `https://observability-platform-xzrf.onrender.com/api/monitors/${id}/logs`,
+  `${API_BASE_URL}/api/monitors/${id}/logs`,
   {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -90,7 +93,7 @@ const formattedLogs = logsRes.data
 
 setChartData(formattedLogs);
 const incidentsRes = await axios.get(
-  "https://observability-platform-xzrf.onrender.com/api/incidents",
+  `${API_BASE_URL}/api/incidents`,
   {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -418,41 +421,55 @@ onMouseLeave={(e) => {
       <div
         key={incident.id}
         style={{
-          display: "flex",
-          justifyContent: "space-between",
-          padding: "10px 0",
+          padding: "12px 0",
           borderBottom: "1px solid #334155",
         }}
       >
-        <span>
-          Started: {new Date(incident.started_at).toLocaleString()}
-        </span>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "10px",
+          }}
+        >
+          <span>
+            Started: {new Date(incident.started_at).toLocaleString()}
+          </span>
 
-       <span
-  style={{
-    background:
-      incident.status === "OPEN"
-        ? "#dc2626"
-        : "#16a34a",
-    color: "white",
-    padding: "4px 10px",
-    borderRadius: "6px",
-    fontSize: "12px",
-    fontWeight: "bold",
-  }}
->
-  {incident.status}
-</span>
+         <span
+    style={{
+      background:
+        incident.status === "OPEN"
+          ? "#dc2626"
+          : "#16a34a",
+      color: "white",
+      padding: "4px 10px",
+      borderRadius: "6px",
+      fontSize: "12px",
+      fontWeight: "bold",
+    }}
+  >
+    {incident.status}
+  </span>
 
-        <span>
-          {incident.resolved_at
-            ? `Resolved: ${new Date(incident.resolved_at).toLocaleString()}`
-            : "Not resolved"}
-        </span>
+          <span>
+            {incident.resolved_at
+              ? `Resolved: ${new Date(incident.resolved_at).toLocaleString()}`
+              : "Not resolved"}
+          </span>
+        </div>
+
+        <IncidentRcaPanel
+          incidentId={incident.id}
+          incidentStatus={incident.status}
+        />
       </div>
     ))
   )}
 </div>
+      <AiCopilotDrawer selectedMonitorId={Number(id) || null} />
     </div>
   );
   
